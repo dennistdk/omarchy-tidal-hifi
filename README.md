@@ -9,8 +9,8 @@ Tested with Omarchy 4.6.1 and TIDAL Hi-Fi 9.1.0.
 
 ## Install
 
-    git clone <this repo> ~/Work/omarchy-tidal-hifi
-    ~/Work/omarchy-tidal-hifi/local/install
+    git clone https://github.com/dennistdk/omarchy-tidal-hifi.git ~/.local/share/omarchy-tidal-hifi
+    ~/.local/share/omarchy-tidal-hifi/local/install
 
 Then, once, in TIDAL Hi-Fi: Settings > Theming > pick **Omarchy**. From then on
 it follows every theme switch.
