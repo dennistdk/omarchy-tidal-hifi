@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# omarchy:summary=Sync the Omarchy theme to TIDAL Hi-Fi
+# omarchy:hidden=true
+
+# TIDAL Hi-Fi loads user themes from ~/.config/tidal-hifi/themes/. Pick
+# "Omarchy" once in its Settings > Theming; after that it follows the system
+# theme. It watches the selected theme's file, so a running TIDAL Hi-Fi
+# changes colors as soon as the file is replaced.
+
+CURRENT_THEME_DIR="$HOME/.local/state/omarchy/current/theme"
+TIDAL_CONFIG_DIR="$HOME/.config/tidal-hifi"
+
+# Only follow an install that already exists. Creating the directory here would
+# leave a stray TIDAL Hi-Fi config dir on machines that do not run it.
+[[ -d $TIDAL_CONFIG_DIR ]] || exit 0
+
+# Theme setters release this lock before running app helpers. Hold it through
+# publication so an older run cannot publish after a newer one.
+exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+flock "$theme_lock"
+
+[[ -f $CURRENT_THEME_DIR/tidal-hifi.css ]] || exit 0
+
+# A theme missing a color leaves its placeholder unresolved. Skip instead, and
+# leave the previous stylesheet in place.
+if grep -q '{{' "$CURRENT_THEME_DIR/tidal-hifi.css"; then
+  echo "Skipping TIDAL Hi-Fi theme: the generated theme has unresolved colors." >&2
+  exit 0
+fi
+
+mkdir -p "$TIDAL_CONFIG_DIR/themes"
+
+# Replace the file in one step, so TIDAL Hi-Fi never reads half a stylesheet.
+tmp=$(mktemp "$TIDAL_CONFIG_DIR/themes/.Omarchy.css.XXXXXX")
+cp "$CURRENT_THEME_DIR/tidal-hifi.css" "$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$TIDAL_CONFIG_DIR/themes/Omarchy.css"

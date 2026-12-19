@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Render the template for every installed Omarchy theme the way
+# omarchy-theme-set-templates does, and fail if any token is left unfilled
+# (a mix only works between two #rrggbb colors). With --out DIR, keep the
+# rendered CSS per theme for a closer look.
+
+set -uo pipefail
+
+TPL="$(dirname "$(realpath "$0")")/../default/themed/tidal-hifi.css.tpl"
+OUT=""
+[[ ${1:-} == "--out" ]] && OUT="$2" && mkdir -p "$OUT"
+
+failed=0
+for colors in /usr/share/omarchy/themes/*/colors.toml "$HOME"/.config/omarchy/themes/*/colors.toml; do
+  [[ -f $colors ]] || continue
+  theme=$(basename "$(dirname "$colors")")
+  rendered=$(omarchy-theme-color --file "$colors" --all | python3 -I -c '
+import re, sys
+colors = dict(line.rstrip("\n").split("\t", 1) for line in sys.stdin if "\t" in line)
+def mix(a, b, amt):
+    amt = float(amt.rstrip("%")) / 100
+    pa = [int(a[i:i+2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i+2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(int(x * (1 - amt) + y * amt + 0.5) for x, y in zip(pa, pb))
+hexre = re.compile(r"^#[0-9a-fA-F]{6}$")
+def sub(m):
+    parts = m.group(1).split()
+    if parts[0] == "mix":
+        a, b = colors.get(parts[1], ""), colors.get(parts[2], "")
+        return mix(a, b, parts[3]) if hexre.match(a) and hexre.match(b) else m.group(0)
+    return colors.get(parts[0], m.group(0))
+print(re.sub(r"\{\{\s*(.*?)\s*\}\}", sub, open(sys.argv[1]).read()), end="")
+' "$TPL")
+  if left=$(grep -o '{{[^}]*}}' <<<"$rendered" | sort -u) && [[ -n $left ]]; then
+    echo "FAIL $theme: $(tr '\n' ' ' <<<"$left")"
+    failed=1
+  else
+    echo "ok   $theme"
+  fi
+  [[ -n $OUT ]] && printf '%s\n' "$rendered" >"$OUT/$theme.css"
+done
+exit $failed

@@ -1,0 +1,86 @@
+/* Omarchy additions, appended by dev/build-template.
+
+   Tidal's web app only has a dark mode, so tidal-hifi's built-in themes (all
+   dark) never retint its own text and surface colors. Light Omarchy themes
+   need that, so the neutral colors of Tidal's two design systems are mapped
+   onto the palette here: text is the foreground, surfaces are the foreground
+   mixed over the background, as in the rest of this file.
+
+   Tidal writes its "market" tokens as an inline style on the [data-market-theme]
+   element, so they need !important to win. The "wave" tokens live on :root. */
+
+[data-market-theme] {
+  --market-core-text-10-color: {{ foreground }} !important;
+  --market-core-text-20-color: color-mix(in srgb, {{ foreground }} 70%, transparent) !important;
+  --market-core-text-30-color: color-mix(in srgb, {{ foreground }} 45%, transparent) !important;
+  --market-core-text-inverse-color: {{ background }} !important;
+  --market-core-fill-10-color: {{ foreground }} !important;
+  --market-core-fill-20-color: color-mix(in srgb, {{ foreground }} 35%, transparent) !important;
+  --market-core-fill-30-color: color-mix(in srgb, {{ foreground }} 15%, transparent) !important;
+  --market-core-fill-40-color: color-mix(in srgb, {{ foreground }} 8%, transparent) !important;
+  --market-core-fill-50-color: color-mix(in srgb, {{ foreground }} 5%, transparent) !important;
+  --market-core-fill-inverse-color: {{ background }} !important;
+  --market-core-surface-5-color: {{ background }} !important;
+  --market-core-surface-10-color: {{ mix background foreground 4% }} !important;
+  --market-core-surface-20-color: {{ mix background foreground 8% }} !important;
+  --market-core-surface-30-color: {{ mix background foreground 14% }} !important;
+  --market-core-surface-inverse-color: {{ foreground }} !important;
+  --market-core-emphasis-10-color: color-mix(in srgb, {{ foreground }} 95%, transparent) !important;
+  --market-core-emphasis-20-color: color-mix(in srgb, {{ foreground }} 35%, transparent) !important;
+  --market-core-emphasis-30-color: color-mix(in srgb, {{ foreground }} 15%, transparent) !important;
+  --market-core-emphasis-40-color: color-mix(in srgb, {{ foreground }} 8%, transparent) !important;
+  --market-core-emphasis-fill-color: {{ foreground }} !important;
+  --market-core-emphasis-text-color: {{ foreground }} !important;
+  --market-core-focus-color: {{ accent }} !important;
+  --market-core-focus-ring-color: {{ accent }} !important;
+}
+
+html:root {
+  --wave-color-solid-base-fill: {{ background }};
+  --wave-color-solid-base-bright: {{ mix background foreground 4% }};
+  --wave-color-solid-base-brighter: {{ mix background foreground 8% }};
+  --wave-color-solid-base-brightest: {{ mix background foreground 14% }};
+  --wave-color-solid-contrast-fill: {{ foreground }};
+  --wave-color-solid-contrast-dark: {{ mix background foreground 85% }};
+  --wave-color-solid-contrast-darker: {{ mix background foreground 70% }};
+  --wave-color-solid-contrast-darkest: {{ mix background foreground 45% }};
+  --wave-color-opacity-contrast-fill-ultra-thin: color-mix(in srgb, {{ foreground }} 10%, transparent);
+  --wave-color-opacity-contrast-fill-thin: color-mix(in srgb, {{ foreground }} 20%, transparent);
+  --wave-color-opacity-contrast-fill-regular: color-mix(in srgb, {{ foreground }} 40%, transparent);
+  --wave-color-opacity-contrast-fill-thick: color-mix(in srgb, {{ foreground }} 60%, transparent);
+  --wave-color-opacity-contrast-fill-ultra-thick: color-mix(in srgb, {{ foreground }} 80%, transparent);
+  --wave-color-opacity-contrast-fill-transparent: {{ foreground }};
+  --wave-color-opacity-base-fill-ultra-thin: color-mix(in srgb, {{ background }} 10%, transparent);
+  --wave-color-opacity-base-fill-thin: color-mix(in srgb, {{ background }} 20%, transparent);
+  --wave-color-opacity-base-fill-regular: color-mix(in srgb, {{ background }} 40%, transparent);
+  --wave-color-opacity-base-fill-thick: color-mix(in srgb, {{ background }} 60%, transparent);
+  --wave-color-opacity-base-fill-ultra-thick: color-mix(in srgb, {{ background }} 80%, transparent);
+  --wave-color-opacity-base-fill-transparent: {{ background }};
+  --wave-color-opacity-base-bright-thin: color-mix(in srgb, {{ mix background foreground 4% }} 20%, transparent);
+  --wave-color-opacity-base-bright-thick: color-mix(in srgb, {{ mix background foreground 4% }} 60%, transparent);
+  --wave-color-opacity-base-bright-ultra-thick: color-mix(in srgb, {{ mix background foreground 4% }} 80%, transparent);
+  --wave-color-opacity-base-bright-transparent: {{ mix background foreground 4% }};
+  --wave-color-opacity-base-brighter-ultra-thick: color-mix(in srgb, {{ mix background foreground 8% }} 80%, transparent);
+  --wave-color-opacity-base-brightest-ultra-thin: color-mix(in srgb, {{ mix background foreground 14% }} 10%, transparent);
+  --wave-color-opacity-base-brightest-thin: color-mix(in srgb, {{ mix background foreground 14% }} 20%, transparent);
+  --wave-color-opacity-base-brightest-regular: color-mix(in srgb, {{ mix background foreground 14% }} 40%, transparent);
+}
+
+/* The frosted glass behind the player bar, the search field and small headers. */
+html:root {
+  --frosted-glass-surface: color-mix(in srgb, {{ mix background foreground 8% }} 75%, transparent);
+  --frosted-glass-nav-surface: color-mix(in srgb, {{ background }} 55%, transparent);
+  --frosted-glass-floating-surface: color-mix(in srgb, {{ mix background foreground 4% }} 75%, transparent);
+  --frosted-glass-stroke: 0 0 0 0.5px color-mix(in srgb, {{ foreground }} 5%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, {{ foreground }} 4%, transparent);
+}
+
+/* Spots that use a fixed white instead of a token. */
+#sidebar [class*=_navigationItem_][class*=_selected_] {
+  color: {{ foreground }};
+}
+
+#footerPlayer [class*=_scrubberTime_],
+#footerPlayer [class*=_scrubberTimeText_] {
+  color: {{ mix background foreground 70% }};
+}

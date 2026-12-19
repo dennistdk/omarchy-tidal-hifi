@@ -1,0 +1,71 @@
+#!/bin/bash
+
+# Build default/themed/tidal-hifi.css.tpl from one of TIDAL Hi-Fi's built-in
+# themes. Every built-in theme is the same stylesheet with 16 colors swapped,
+# so the Tokyo Night colors are replaced by Omarchy palette tokens. Surfaces
+# and text levels are the foreground mixed over the background, the way the
+# shell draws its controls, so light themes come out right too.
+#
+# Re-run this after a tidal-hifi release changes its themes (Tidal renames its
+# web classes now and then, and tidal-hifi fixes the built-in themes to match).
+#
+# Usage: dev/build-template [path to "Tokyo Night.css"]
+
+set -euo pipefail
+
+SOURCE="${1:-/opt/tidal-hifi/resources/themes/Tokyo Night.css}"
+OUTPUT="$(dirname "$(realpath "$0")")/../default/themed/tidal-hifi.css.tpl"
+ADDITIONS="$(dirname "$(realpath "$0")")/omarchy-additions.css"
+
+[[ -f $SOURCE ]] || { echo "Missing source theme: $SOURCE" >&2; exit 1; }
+[[ -f $ADDITIONS ]] || { echo "Missing additions: $ADDITIONS" >&2; exit 1; }
+
+# Tokyo Night color -> Omarchy token, with the role it plays in the stylesheet.
+MAP=(
+  "16161e|{{ background }}"                         # main background
+  "1a1b26|{{ mix background foreground 4% }}"       # sidebar, header, queue
+  "24283b|{{ mix background foreground 8% }}"       # player bar, dialogs
+  "292e42|{{ mix background foreground 10% }}"      # borders
+  "3b4261|{{ mix background foreground 14% }}"      # focus borders, disabled
+  "414868|{{ mix background foreground 18% }}"      # hover
+  "33467c|{{ selection_background }}"               # playing row, ::selection
+  "c0caf5|{{ foreground }}"                         # text
+  "a9b1d6|{{ mix background foreground 80% }}"      # secondary text
+  "565f89|{{ mix background foreground 55% }}"      # muted text
+  "ff747e|{{ accent }}"                             # active item, progress bar
+  "7dcfff|{{ cyan }}"                               # links
+  "7aa2f7|{{ blue }}"                               # link hover
+  "f7768e|{{ red }}"                                # favorite
+  "9ece6a|{{ green }}"                              # HiFi badge
+  "bb9af7|{{ magenta }}"                            # tag hover
+)
+
+sed_script=""
+for pair in "${MAP[@]}"; do
+  sed_script+="s/#${pair%%|*}\\b/${pair#*|}/gI;"
+done
+
+{
+  cat <<'HEADER'
+/* Omarchy theme for TIDAL Hi-Fi (https://github.com/Mastermindzh/tidal-hifi).
+   Built by dev/build-template from tidal-hifi's Tokyo Night theme, with its
+   colors replaced by Omarchy palette tokens, plus the additions in
+   dev/omarchy-additions.css that retint Tidal's own colors for light themes.
+   Tokyo Night theme: Copyright (c) 2019 Rick van Lieshout (Mastermindzh),
+   MIT License; see LICENSE. */
+
+HEADER
+  sed "$sed_script" "$SOURCE"
+  echo
+  cat "$ADDITIONS"
+} >"$OUTPUT.tmp"
+
+if leftover=$(grep -noE '#[0-9a-fA-F]{3,8}\b' "$OUTPUT.tmp"); then
+  echo "Unmapped colors in $SOURCE:" >&2
+  echo "$leftover" >&2
+  rm "$OUTPUT.tmp"
+  exit 1
+fi
+
+mv "$OUTPUT.tmp" "$OUTPUT"
+echo "Wrote $OUTPUT"

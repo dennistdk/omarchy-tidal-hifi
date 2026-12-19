@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Run this project on this machine without touching /usr/share/omarchy:
+# the template goes where Omarchy looks for user templates, and the sync
+# script runs as a theme-set hook. Both are symlinks into this folder, so
+# edits here apply on the next theme switch.
+
+set -euo pipefail
+
+PROJECT="$(dirname "$(realpath "$0")")/.."
+PROJECT="$(realpath "$PROJECT")"
+
+mkdir -p ~/.config/omarchy/themed ~/.config/omarchy/hooks/theme-set.d
+ln -sfn "$PROJECT/default/themed/tidal-hifi.css.tpl" ~/.config/omarchy/themed/tidal-hifi.css.tpl
+ln -sfn "$PROJECT/bin/omarchy-theme-set-tidal-hifi" ~/.config/omarchy/hooks/theme-set.d/50-tidal-hifi
+
+# Re-apply the current theme so the template renders and the hook copies it.
+omarchy-theme-refresh
+
+echo "Installed. In TIDAL Hi-Fi: Settings > Theming > pick \"Omarchy\" (once)."

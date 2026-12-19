@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Undo local/install. Pick another theme in TIDAL Hi-Fi first, or it falls
+# back to no theme once Omarchy.css is gone.
+
+set -uo pipefail
+
+rm -f ~/.config/omarchy/themed/tidal-hifi.css.tpl \
+  ~/.config/omarchy/hooks/theme-set.d/50-tidal-hifi \
+  ~/.config/tidal-hifi/themes/Omarchy.css \
+  ~/.local/state/omarchy/current/theme/tidal-hifi.css
+
+echo "Removed. The rendered file disappears for good on the next theme switch."
